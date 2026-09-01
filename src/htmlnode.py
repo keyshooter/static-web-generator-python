@@ -16,7 +16,7 @@ class HTMLNode:
         self.props = props
     
     def to_html(self):
-        raise NotImplementedError("children must implement behaviour")
+        raise NotImplementedError("children must implement behavior")
 
     def props_to_html(self):
         if self.props is None:
