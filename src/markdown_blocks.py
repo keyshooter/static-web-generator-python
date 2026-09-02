@@ -59,7 +59,8 @@ def block_to_block_type(block: str) -> BlockType:
 
 
 def generate_blockquote(text: str) -> LeafNode:
-    paragraph = text.strip("> ")
+    lines = text.split("\n")
+    paragraph = "\n".join([line.strip(">").strip() for line in lines])
 
     blockquote = LeafNode("blockquote", paragraph)
 
