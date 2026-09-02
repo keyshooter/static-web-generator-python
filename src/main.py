@@ -55,6 +55,19 @@ def generate_page(from_path: str, template_path: str, dest_path: str) -> None:
         output.write(generated_page)
 
 
+def generate_pages_recursive(dir_path_content: str, template_path: str, dest_dir_path: str) -> None:
+    filepath_list = os.listdir(dir_path_content)
+
+    for filepath in filepath_list:
+        source_file_path = os.path.join(dir_path_content, filepath)
+        dest_file_path = os.path.join(dest_dir_path, filepath.replace(".md", ".html"))
+        if os.path.isfile(source_file_path):
+            generate_page(source_file_path, template_path, dest_file_path)
+        else:
+            generate_pages_recursive(source_file_path, template_path, dest_file_path)
+        
+
+
 def copy_static_to_public() -> None:
     if not os.path.exists(STATIC_FOLDER):
         raise RuntimeError(f"static folder not found at: {ROOT}")
@@ -65,7 +78,7 @@ def copy_static_to_public() -> None:
     os.mkdir(PUBLIC_FOLDER)
 
     recursive_copy(STATIC_FOLDER, PUBLIC_FOLDER)
-    generate_page(os.path.join(CONTENT_FOLDER, "index.md"), os.path.join(ROOT, "template.html"), os.path.join(PUBLIC_FOLDER, "index.html"))
+    generate_pages_recursive(CONTENT_FOLDER, os.path.join(ROOT, "template.html"), PUBLIC_FOLDER)
 
 
 def main() -> None:
