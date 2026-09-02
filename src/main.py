@@ -4,27 +4,55 @@ from textnode import (
     TextNode,
     TextType,
 )
+from markdown_blocks import (
+    markdown_to_html_node,
+    extract_title,
+)
 
 
 ROOT = os.path.dirname(os.path.dirname(__file__))
 STATIC_FOLDER = os.path.join(ROOT, "static")
 PUBLIC_FOLDER = os.path.join(ROOT, "public")
+CONTENT_FOLDER = os.path.join(ROOT, "content")
 
 
-def recursive_copy(source_folder: str, destiny_folder) -> None:
+def recursive_copy(source_folder: str, dest_path) -> None:
     file_list = os.listdir(source_folder)
 
     for file in file_list:
         source_file_path = os.path.join(source_folder, file)
-        destination_file_path = os.path.join(destiny_folder, file)
+        dest_file_path = os.path.join(dest_path, file)
 
         if os.path.isfile(source_file_path):
-            print(f"copying {source_file_path} to {destination_file_path}")
-            shutil.copy(source_file_path, destination_file_path)
+            print(f"copying {source_file_path} to {dest_file_path}")
+            shutil.copy(source_file_path, dest_file_path)
         else:
-            if not os.path.exists(destination_file_path):
-                os.mkdir(destination_file_path)
-            recursive_copy(source_file_path, destination_file_path)
+            if not os.path.exists(dest_file_path):
+                os.mkdir(dest_file_path)
+            recursive_copy(source_file_path, dest_file_path)
+
+
+def generate_page(from_path: str, template_path: str, dest_path: str) -> None:
+    print(f"Generationg page from {from_path} to {dest_path} using {template_path}")
+
+    markdown = ""
+    template = ""
+    generated_page = ""
+
+    with open(from_path, "r") as file:
+        markdown = file.read()
+
+    with open(template_path, "r") as file:
+        template = file.read()
+    
+    html_string = markdown_to_html_node(markdown).to_html()
+
+    title = extract_title(markdown)
+
+    generated_page = template.replace("{{ Title }}", title).replace("{{ Content }}", html_string)
+    os.makedirs(os.path.dirname(dest_path), exist_ok=True)
+    with open(dest_path, "x") as output:
+        output.write(generated_page)
 
 
 def copy_static_to_public() -> None:
@@ -37,6 +65,7 @@ def copy_static_to_public() -> None:
     os.mkdir(PUBLIC_FOLDER)
 
     recursive_copy(STATIC_FOLDER, PUBLIC_FOLDER)
+    generate_page(os.path.join(CONTENT_FOLDER, "index.md"), os.path.join(ROOT, "template.html"), os.path.join(PUBLIC_FOLDER, "index.html"))
 
 
 def main() -> None:

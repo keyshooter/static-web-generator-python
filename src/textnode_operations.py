@@ -94,9 +94,3 @@ def split_nodes_link(old_nodes: list[TextNode]) -> list[TextNode]:
 def text_to_textnodes(text: str) -> list[TextNode]:
     text_node = TextNode(text, TextType.TEXT)
     return split_nodes_delimiter(split_nodes_delimiter(split_nodes_delimiter(split_nodes_image(split_nodes_link([text_node])), "**", TextType.BOLD), "_", TextType.ITALIC), "`", TextType.CODE)
-
-
-def markdown_to_blocks(markdown: str) -> list[str]:
-    lines = markdown.split("\n\n")
-    useful_lines = [line.strip() for line in lines if line.strip() != ""]
-    return useful_lines

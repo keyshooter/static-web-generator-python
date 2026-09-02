@@ -11,7 +11,6 @@ from textnode import (
     text_node_to_html_node,
 )
 from textnode_operations import (
-    markdown_to_blocks,
     text_to_textnodes,
 )
 
@@ -23,6 +22,12 @@ class BlockType(Enum):
     QUOTE = "quote"
     UNORDERED_LIST = "unordered_list"
     ORDERED_LIST = "ordered_list"
+
+
+def markdown_to_blocks(markdown: str) -> list[str]:
+    lines = markdown.split("\n\n")
+    useful_lines = [line.strip() for line in lines if line.strip() != ""]
+    return useful_lines
 
 
 def block_to_block_type(block: str) -> BlockType:
@@ -53,12 +58,10 @@ def block_to_block_type(block: str) -> BlockType:
     return BlockType.PARAGRAPH
 
 
-def generate_blockquote(text: str) -> ParentNode:
-    paragraph = generate_paragraph(text.strip("> "))
+def generate_blockquote(text: str) -> LeafNode:
+    paragraph = text.strip("> ")
 
-    blockquote = ParentNode("blockquote", [
-        paragraph
-    ])
+    blockquote = LeafNode("blockquote", paragraph)
 
     return blockquote
 
@@ -105,6 +108,8 @@ def generate_codeblock(text: str) -> ParentNode:
 
 
 def generate_headings(text: str) -> LeafNode:
+    if not text.startswith("#"):
+        raise Exception("Text is not title")
     heading_type, title_text = text.split(" ", 1)
     if len(heading_type) > 6:
         heading_type = heading_type[:6]
@@ -137,3 +142,15 @@ def markdown_to_html_node(markdown: str) -> HTMLNode:
         container.children.append(leaf)
 
     return container
+
+
+def extract_title(markdown: str) -> str:
+    result = ""
+    blocks = markdown_to_blocks(markdown)
+    
+    for block in blocks:
+        lines = block.split("\n")
+        for line in lines:
+            if line.startswith("# "):
+                return line.strip("# ")
+    raise Exception("Title not found")
